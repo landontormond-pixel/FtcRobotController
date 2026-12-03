@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -12,6 +13,7 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -21,7 +23,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "Blue Far Park For Misses", group = "Autonomous")
+@Autonomous(name = "Red Far Park For Misses", group = "Autonomous")
 public class RedFarParkForMisses extends LinearOpMode {
 
     private DcMotorEx Cannon;
@@ -35,26 +37,30 @@ public class RedFarParkForMisses extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
+
     private final Pose start = poseFactory.of(46.8441, 8.6243, -90);
-    private final Pose startLaunch1 = poseFactory.of(58.15, 8.84, -90);
-    private final Pose launch1PickupStart = poseFactory.of(58.15, 8.84, -90);
-    private final Pose launch1Pickup = poseFactory.of(10.4203, 31.74, -90);
-    private final Pose pickupCollectStart = poseFactory.of(10.4203, 31.74, -90);
-    private final Pose pickupCollect = poseFactory.of(9.5, 9.5, -90);
-    private final Pose collectLaunch2Start = poseFactory.of(9.5, 9.5, -90);
-    private final Pose collectLaunch2 = poseFactory.of(58.1536, 8.8703, -90);
-    private final Pose launch3ParkStart = poseFactory.of(58.1536, 8.8703, -90);
-    private final Pose launch3Park = poseFactory.of(11.7931, 88.6008, 0);
-    private final Pose launch3ParkControl1 = poseFactory.of(17.5462, 43.8101, 0);
+    private final Pose startLaunch1 = poseFactory.of(57.75, 8.75, -90);
+    private final Pose launch1PickupStart = poseFactory.of(57.75, 8.75, -90);
+    private final Pose launch1Pickup = poseFactory.of(8.75, 31.75, -90);
+    private final Pose pickupCollectStart = poseFactory.of(8.75, 31.75, -90);
+    private final Pose pickupCollect = poseFactory.of(6.75, 8.75, -90);
+    private final Pose collectLaunch2Start = poseFactory.of(6.75, 8.75, -90);
+    private final Pose collectLaunch2 = poseFactory.of(57.75, 8.75, -90);
+    private final Pose launch2ParkStart = poseFactory.of(57.75, 8.75, -90);
+    private final Pose launch2Park = poseFactory.of(9.75, 95.75, 0);
+    private final Pose launch2ParkControl1 = poseFactory.of(17.5462, 43.8101, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 follow(follower, startLaunch1()),
+                launchBalls(0.75, 5.0),
                 follow(follower, launch1Pickup()),
                 follow(follower, pickupCollect()),
+                waitMs(500),
                 follow(follower, collectLaunch2()),
-                follow(follower, launch3Park())
+                launchBalls(0.75, 5.0),
+                follow(follower, launch2Park())
         );
     }
 
@@ -76,7 +82,7 @@ public class RedFarParkForMisses extends LinearOpMode {
 
         waitForStart();
         Flipper.setPosition(0.0);
-        Cannon.setVelocity(1300);
+        Cannon.setVelocity(1280);
         Intake.setPower(1);
         LIntake.setPower(1);
         RIntake.setPower(1);
@@ -133,7 +139,7 @@ public class RedFarParkForMisses extends LinearOpMode {
         return Paths.line(collectLaunch2Start, collectLaunch2).linear(collectLaunch2Start, collectLaunch2);
     }
 
-    public Path launch3Park() {
-        return Paths.curve(launch3ParkStart, launch3ParkControl1, launch3Park).linear(launch3ParkStart, launch3Park);
+    public Path launch2Park() {
+        return Paths.curve(launch2ParkStart, launch2ParkControl1, launch2Park).linear(launch2ParkStart, launch2Park);
     }
 }

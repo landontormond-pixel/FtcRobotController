@@ -38,28 +38,29 @@ public class BlueFarParkForMisses extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
+
     private final Pose start = poseFactory.of(94.6559, 132.8757, 90);
-    private final Pose startLaunch1 = poseFactory.of(83.35, 132.6, 90);
-    private final Pose launch1PickupStart = poseFactory.of(83.35, 132.6, 90);
-    private final Pose launch1Pickup = poseFactory.of(131.0797, 109.76, 90);
-    private final Pose pickupCollectStart = poseFactory.of(131.0797, 109.76, 90);
-    private final Pose pickupCollect = poseFactory.of(132, 132, 90);
-    private final Pose collectLaunch2Start = poseFactory.of(132, 132, 90);
-    private final Pose collectLaunch2 = poseFactory.of(83.3464, 132.63, 90);
-    private final Pose launch3ParkStart = poseFactory.of(83.3464, 132.63, 90);
-    private final Pose launch3Park = poseFactory.of(129.7069, 52.9, 180);
-    private final Pose launch3ParkControl1 = poseFactory.of(123.9538, 97.69, 0);
+    private final Pose startLaunch1 = poseFactory.of(82.75, 132.75, 90);
+    private final Pose launch1PickupStart = poseFactory.of(82.75, 132.75, 90);
+    private final Pose launch1Pickup = poseFactory.of(132.75, 109.75, 90);
+    private final Pose pickupCollectStart = poseFactory.of(132.75, 109.75, 90);
+    private final Pose pickupCollect = poseFactory.of(133.75, 132.75, 90);
+    private final Pose collectLaunch2Start = poseFactory.of(133.75, 132.75, 90);
+    private final Pose collectLaunch2 = poseFactory.of(82.75, 132.75, 90);
+    private final Pose launch2ParkStart = poseFactory.of(82.75, 132.75, 90);
+    private final Pose launch2Park = poseFactory.of(131.75, 45.75, 180);
+    private final Pose launch2ParkControl1 = poseFactory.of(123.9538, 97.69, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 follow(follower, startLaunch1()),
-                launchBalls(1.0, 4.0),
+                launchBalls(0.75, 5.0),
                 follow(follower, launch1Pickup()),
                 follow(follower, pickupCollect()),
                 waitMs(500),
                 follow(follower, collectLaunch2()),
-                launchBalls(1.0, 4.0),
+                launchBalls(0.75, 5.0),
                 follow(follower, launch2Park())
         );
     }
@@ -85,7 +86,7 @@ public class BlueFarParkForMisses extends LinearOpMode {
 
         waitForStart();
         Flipper.setPosition(0.0);
-        Cannon.setVelocity(1300);
+        Cannon.setVelocity(1280);
         Intake.setPower(1);
         LIntake.setPower(1);
         RIntake.setPower(1);
@@ -143,6 +144,6 @@ public class BlueFarParkForMisses extends LinearOpMode {
     }
 
     public Path launch2Park() {
-        return Paths.curve(launch3ParkStart, launch3ParkControl1, launch3Park).linear(launch3ParkStart, launch3Park);
+        return Paths.curve(launch2ParkStart, launch2ParkControl1, launch2Park).linear(launch2ParkStart, launch2Park);
     }
 }
