@@ -47,11 +47,11 @@ public class MainTeleOp extends OpMode {
     private DcMotor LBDrive = null;
     private DcMotor RBDrive = null;
     private DcMotor Intake = null;
+    private DcMotor Intake2 = null;
     private DcMotorEx Cannon = null;
     private CRServo LIntake = null;
     private CRServo RIntake = null;
     private CRServo Launcher = null;
-
     private Servo Flipper = null;
 
     // Set up a variable for each drive wheel to save power level for telemetry.
@@ -85,11 +85,13 @@ public class MainTeleOp extends OpMode {
         LBDrive = hardwareMap.get(DcMotorEx.class, "BLDrive");
         RBDrive = hardwareMap.get(DcMotorEx.class, "BRDrive");
         Intake = hardwareMap.get(DcMotorEx.class, "Intake");
+        Intake2 = hardwareMap.get(DcMotorEx.class, "Intake2");
         Cannon = hardwareMap.get(DcMotorEx.class, "Cannon");
+        Launcher = hardwareMap.get(CRServo.class, "Launcher");
         LIntake = hardwareMap.get(CRServo.class, "LIntake");
         RIntake = hardwareMap.get(CRServo.class, "RIntake");
-        Launcher = hardwareMap.get(CRServo.class, "Launcher");
         Flipper = hardwareMap.get(Servo.class, "Flipper");
+
 
         Cannon.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
@@ -105,7 +107,6 @@ public class MainTeleOp extends OpMode {
         RFDrive.setDirection(DcMotorEx.Direction.FORWARD);
         LBDrive.setDirection(DcMotorEx.Direction.REVERSE);
         RBDrive.setDirection(DcMotorEx.Direction.FORWARD);
-        Launcher.setDirection(DcMotorSimple.Direction.REVERSE);
 
         /*
          * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
@@ -195,6 +196,7 @@ public class MainTeleOp extends OpMode {
         Intake.setPower(intakePower);
         LIntake.setPower(intakePower);
         RIntake.setPower(intakePower);
+        Intake2.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
         Launcher.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
         Cannon.setVelocity(CannonVelocity);
 
@@ -206,6 +208,7 @@ public class MainTeleOp extends OpMode {
         telemetry.addData("RB", rightBackPower);
         telemetry.addData("Flipper", Flipper.getPosition());
         telemetry.addData("Intake", intakePower);
+        telemetry.addData("Intake 2", Intake2.getPower());
         telemetry.update();
     }
 
@@ -225,7 +228,7 @@ public class MainTeleOp extends OpMode {
 
         LIntake.setPower(0);
         RIntake.setPower(0);
-        Launcher.setPower(0);
+        Intake2.setPower(0);
     }
 
     void mecanumDrive(double forward, double strafe, double rotate){
