@@ -29,6 +29,7 @@ public class RedFarPark extends LinearOpMode {
 
     private DcMotorEx Cannon;
     private DcMotor Intake;
+    private DcMotorEx Intake2;
     private CRServo Launcher;
     private Servo Flipper;
     private CRServo RIntake;
@@ -76,6 +77,7 @@ public class RedFarPark extends LinearOpMode {
 
         Cannon = hardwareMap.get(DcMotorEx.class, "Cannon");
         Intake = hardwareMap.get(DcMotor.class, "Intake");
+        Intake2 = hardwareMap.get(DcMotorEx.class, "Intake2");
         Launcher = hardwareMap.get(CRServo.class, "Launcher");
         Flipper = hardwareMap.get(Servo.class, "Flipper");
         LIntake = hardwareMap.get(CRServo.class, "LIntake");
@@ -91,7 +93,7 @@ public class RedFarPark extends LinearOpMode {
 
         waitForStart();
         Flipper.setPosition(0.0);
-        Cannon.setVelocity(1300);
+        Cannon.setVelocity(1280);
         Intake.setPower(1);
         LIntake.setPower(1);
         RIntake.setPower(1);
@@ -129,14 +131,16 @@ public class RedFarPark extends LinearOpMode {
                 })
                 .setExecute(() -> {
                     Launcher.setPower(power);
+                    Intake2.setPower(power);
                 })
                 .setDone(() -> {
                     return timer.seconds() >= seconds;
                 })
                 .setEnd(endCondition -> {
                     Launcher.setPower(0);
+                    Intake2.setPower(0);
                 })
-                .requiring(Launcher);
+                .requiring(Launcher, Intake2);
     }
 
     public Path startLaunch1() {

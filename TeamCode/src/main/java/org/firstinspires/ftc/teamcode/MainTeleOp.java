@@ -1,25 +1,3 @@
-/*   MIT License
- *   Copyright (c) [2026] [Base 10 Assets, LLC]
- *
- *   Permission is hereby granted, free of charge, to any person obtaining a copy
- *   of this software and associated documentation files (the "Software"), to deal
- *   in the Software without restriction, including without limitation the rights
- *   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- *   copies of the Software, and to permit persons to whom the Software is
- *   furnished to do so, subject to the following conditions:
-
- *   The above copyright notice and this permission notice shall be included in all
- *   copies or substantial portions of the Software.
-
- *   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- *   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- *   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- *   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- *   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- *   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- *   SOFTWARE.
- */
-
 package org.firstinspires.ftc.teamcode;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
@@ -31,13 +9,6 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
-
-/*
- * This file includes a teleop (driver-controlled) file for the Mecanum Drive goBILDA® StarterBot Base
- * Chassis/Intake for the 2026-2027 FIRST® Tech Challenge. It leverages a mecanum drive system for
- * robot mobility, one motor driving an intake roller, and two servos which pull elements out of corners.
- */
-
 @TeleOp(name = "Main TeleOp")
 public class MainTeleOp extends OpMode {
 
@@ -76,9 +47,8 @@ public class MainTeleOp extends OpMode {
     public void init() {
 
         /*
-         * Initialize the hardware variables. Note that the strings used here as parameters
-         * to 'get' must correspond to the names assigned during the robot configuration
-         * step.
+         * Initialize the hardware variables. Strings got here must correspond
+         * to the names assigned on the config.
          */
         LFDrive = hardwareMap.get(DcMotorEx.class, "FLDrive");
         RFDrive = hardwareMap.get(DcMotorEx.class, "FRDrive");
@@ -95,14 +65,6 @@ public class MainTeleOp extends OpMode {
 
         Cannon.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-
-        /*
-         * To drive forward, most robots need the motor on one side to be reversed,
-         * because the axles point in opposite directions. Pushing the left stick forward
-         * MUST make robot go forward. So adjust these two lines based on your first test drive.
-         * Note: The settings here assume direct drive on left and right wheels. Gear
-         * Reduction or 90 Deg drives may require direction flips
-         */
         LFDrive.setDirection(DcMotorEx.Direction.REVERSE);
         RFDrive.setDirection(DcMotorEx.Direction.FORWARD);
         LBDrive.setDirection(DcMotorEx.Direction.REVERSE);
@@ -229,6 +191,7 @@ public class MainTeleOp extends OpMode {
         LIntake.setPower(0);
         RIntake.setPower(0);
         Intake2.setPower(0);
+        Launcher.setPower(0);
     }
 
     void mecanumDrive(double forward, double strafe, double rotate){

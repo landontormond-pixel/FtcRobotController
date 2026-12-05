@@ -29,6 +29,7 @@ public class BlueFarParkForMisses extends LinearOpMode {
 
     private DcMotorEx Cannon;
     private DcMotor Intake;
+    private DcMotorEx Intake2;
     private CRServo Launcher;
     private Servo Flipper;
     private CRServo RIntake;
@@ -37,7 +38,6 @@ public class BlueFarParkForMisses extends LinearOpMode {
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
-
 
     private final Pose start = poseFactory.of(94.6559, 132.8757, 90);
     private final Pose startLaunch1 = poseFactory.of(82.75, 132.75, 90);
@@ -55,12 +55,12 @@ public class BlueFarParkForMisses extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
                 follow(follower, startLaunch1()),
-                launchBalls(0.75, 5.0),
+                launchBalls(1, 5.0),
                 follow(follower, launch1Pickup()),
                 follow(follower, pickupCollect()),
                 waitMs(500),
                 follow(follower, collectLaunch2()),
-                launchBalls(0.75, 5.0),
+                launchBalls(1, 5.0),
                 follow(follower, launch2Park())
         );
     }
@@ -71,6 +71,7 @@ public class BlueFarParkForMisses extends LinearOpMode {
 
         Cannon = hardwareMap.get(DcMotorEx.class, "Cannon");
         Intake = hardwareMap.get(DcMotor.class, "Intake");
+        Intake2 = hardwareMap.get(DcMotorEx.class, "Intake2");
         Launcher = hardwareMap.get(CRServo.class, "Launcher");
         Flipper = hardwareMap.get(Servo.class, "Flipper");
         LIntake = hardwareMap.get(CRServo.class, "LIntake");
@@ -117,14 +118,16 @@ public class BlueFarParkForMisses extends LinearOpMode {
                 })
                 .setExecute(() -> {
                     Launcher.setPower(power);
+                    Intake2.setPower(power);
                 })
                 .setDone(() -> {
                     return timer.seconds() >= seconds;
                 })
                 .setEnd(endCondition -> {
                     Launcher.setPower(0);
+                    Intake2.setPower(0);
                 })
-                .requiring(Launcher);
+                .requiring(Launcher, Intake2);
     }
 
     public Path startLaunch1() {

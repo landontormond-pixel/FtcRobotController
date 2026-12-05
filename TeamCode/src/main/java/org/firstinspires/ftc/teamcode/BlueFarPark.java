@@ -92,8 +92,7 @@ public class BlueFarPark extends LinearOpMode {
 
         waitForStart();
         Flipper.setPosition(0.0);
-        Cannon.setVelocity(1300);
-        Intake2.setPower(1);
+        Cannon.setVelocity(1280);
         Intake.setPower(1);
         LIntake.setPower(1);
         RIntake.setPower(1);
@@ -131,14 +130,16 @@ public class BlueFarPark extends LinearOpMode {
                 })
                 .setExecute(() -> {
                     Launcher.setPower(power);
+                    Intake2.setPower(power);
                 })
                 .setDone(() -> {
                     return timer.seconds() >= seconds;
                 })
                 .setEnd(endCondition -> {
                     Launcher.setPower(0);
+                    Intake2.setPower(0);
                 })
-                .requiring(Launcher);
+                .requiring(Launcher, Intake2);
     }
 
     public Path startLaunch1() {
