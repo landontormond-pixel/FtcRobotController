@@ -33,8 +33,8 @@ public class RedClosePark extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(22.75, 133.75, 90);
-    private final Pose park = poseFactory.of(13.75, 121.75, 180);
+    private final Pose start = poseFactory.of(22.75, 133.75, -90);
+    private final Pose park = poseFactory.of(13.75, 121.75, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
