@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
-
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -9,168 +8,134 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
+
 @TeleOp(name = "Main TeleOp")
 public class MainTeleOp extends OpMode {
 
-    // Declare OpMode members.
-    private DcMotor LFDrive = null;
-    private DcMotor RFDrive = null;
-    private DcMotor LBDrive = null;
-    private DcMotor RBDrive = null;
-    private DcMotor Intake = null;
-    private DcMotor Intake2 = null;
-    private DcMotorEx Cannon = null;
-    private CRServo LIntake = null;
-    private CRServo RIntake = null;
-    private CRServo Launcher = null;
-    private Servo Flipper = null;
+    // Motors
+    DcMotor LFDrive;
+    DcMotor RFDrive;
+    DcMotor LBDrive;
+    DcMotor RBDrive;
+    DcMotor Intake;
+    DcMotor transfer;
 
-    // Set up a variable for each drive wheel to save power level for telemetry.
+    //Encoded motors
+    DcMotorEx flywheel;
+
+    //Continuous rotation servos
+    CRServo LIntake;
+    CRServo RIntake;
+    CRServo rlauncher;
+    CRServo llauncher2;
+
+    //Servos
+    Servo Flipper;
+
+    //Motor/servo variables
     double leftFrontPower;
     double rightFrontPower;
     double leftBackPower;
     double rightBackPower;
-
-    // Create a variable to set to the intake.
+    double flywheelVelocity = 1300;
     double intakePower;
 
-    double CannonVelocity = 1300;
-
+    // Flipper toggle variables
     boolean flipperToggleState = false; // false = position 0, true = position 1
     boolean flipperLastButtonState = false; // tracks previous B button state
 
-
-    /*
-     * Code to run ONCE when the driver hits INIT
-     */
+    // Code to run ONCE when the driver hits init
     @Override
     public void init() {
 
-        /*
-         * Initialize the hardware variables. Strings got here must correspond
-         * to the names assigned on the config.
-         */
+        // Motor config names
         LFDrive = hardwareMap.get(DcMotorEx.class, "FLDrive");
         RFDrive = hardwareMap.get(DcMotorEx.class, "FRDrive");
         LBDrive = hardwareMap.get(DcMotorEx.class, "BLDrive");
         RBDrive = hardwareMap.get(DcMotorEx.class, "BRDrive");
         Intake = hardwareMap.get(DcMotorEx.class, "Intake");
-        Intake2 = hardwareMap.get(DcMotorEx.class, "Intake2");
-        Cannon = hardwareMap.get(DcMotorEx.class, "Cannon");
-        Launcher = hardwareMap.get(CRServo.class, "Launcher");
+        transfer = hardwareMap.get(DcMotorEx.class, "Intake2");
+        flywheel = hardwareMap.get(DcMotorEx.class, "Cannon");
+
+        // Continuous rotation servo config names
+        rlauncher = hardwareMap.get(CRServo.class, "Launcher");
+        llauncher2 = hardwareMap.get(CRServo.class, "Launcher2");
         LIntake = hardwareMap.get(CRServo.class, "LIntake");
         RIntake = hardwareMap.get(CRServo.class, "RIntake");
+
+        // Servo config names
         Flipper = hardwareMap.get(Servo.class, "Flipper");
-
-
-        Cannon.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         LFDrive.setDirection(DcMotorEx.Direction.REVERSE);
         RFDrive.setDirection(DcMotorEx.Direction.FORWARD);
         LBDrive.setDirection(DcMotorEx.Direction.REVERSE);
         RBDrive.setDirection(DcMotorEx.Direction.FORWARD);
 
-        /*
-         * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
-         * slow down much faster when it is coasting. This creates a much more controllable
-         * drivetrain. As the robot stops much quicker.
-         */
+        llauncher2.setDirection(DcMotorSimple.Direction.REVERSE);
+        RIntake.setDirection(DcMotorSimple.Direction.REVERSE);
+        flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
         LFDrive.setZeroPowerBehavior(BRAKE);
         RFDrive.setZeroPowerBehavior(BRAKE);
         LBDrive.setZeroPowerBehavior(BRAKE);
         RBDrive.setZeroPowerBehavior(BRAKE);
         Intake.setZeroPowerBehavior(BRAKE);
 
-        /*
-         * set Feeders to an initial value to initialize the servo controller
-         */
         LIntake.setPower(0);
         RIntake.setPower(0);
 
-        /*
-         * Much like our drivetrain motors, we set the right intake servo to reverse so that both
-         * servos work to pull elements into the intake.
-         */
-        RIntake.setDirection(DcMotorSimple.Direction.REVERSE);
-
-        /*
-         * Tell the driver that initialization is complete.
-         */
         telemetry.addData("Status", "Initialized");
     }
-
-    /*
-     * Code to run REPEATEDLY after the driver hits INIT, but before they hit START
-     */
     @Override
     public void init_loop() {
 
     }
 
-    /*
-     * Code to run ONCE when the driver hits START
-     */
     @Override
     public void start() {
         Flipper.setPosition(0);
     }
 
-    /*
-     * Code to run REPEATEDLY after the driver hits START but before they hit STOP
-     */
     @Override
     public void loop() {
 
         mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
-
-        // Direct mapping: true -> 1, false -> 0
-        // flipper.setPosition(gamepad1.a ? 1 : 0);
+        intake();
+        toggleFlipper(gamepad1.b);
         if (gamepad1.x) {
             intakePower = -1;
         } else {
             intakePower = 1;
         }
 
-        // toggle the flipper
-        boolean currentButtonState = gamepad1.b;
-
-        if (currentButtonState && !flipperLastButtonState) {
-            flipperToggleState = !flipperToggleState;
-            Flipper.setPosition(flipperToggleState ? 0.43 : 0.0);
-        }
-
-        flipperLastButtonState = currentButtonState;
-        // end of toggle the flipper
 
         if (gamepad1.leftBumperWasPressed()) {
-            CannonVelocity -= 100;
+            flywheelVelocity -= 100;
         } else if (gamepad1.rightBumperWasPressed()) {
-            CannonVelocity += 100;
+            flywheelVelocity += 100;
         }
 
         // Limit velocity
-        if (CannonVelocity > 2500) {
-            CannonVelocity = 2500;
-        } else if (CannonVelocity < 1000) {
-            CannonVelocity = 1000;
+        if (flywheelVelocity > 2500) {
+            flywheelVelocity = 2500;
+        } else if (flywheelVelocity < 1000) {
+            flywheelVelocity = 1000;
         }
 
-        Intake.setPower(intakePower);
-        LIntake.setPower(intakePower);
-        RIntake.setPower(intakePower);
-        Intake2.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
-        Launcher.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
-        Cannon.setVelocity(CannonVelocity);
+        transfer.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
+        rlauncher.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
+        llauncher2.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
+        flywheel.setVelocity(flywheelVelocity);
 
-        telemetry.addData("Target Velocity", CannonVelocity);
-        telemetry.addData("Actual Velocity", Cannon.getVelocity());
+        telemetry.addData("Target Velocity", flywheelVelocity);
+        telemetry.addData("Actual Velocity", flywheel.getVelocity());
         telemetry.addData("LF", leftFrontPower);
         telemetry.addData("RF", rightFrontPower);
         telemetry.addData("LB", leftBackPower);
         telemetry.addData("RB", rightBackPower);
         telemetry.addData("Flipper", Flipper.getPosition());
-        telemetry.addData("Intake", intakePower);
-        telemetry.addData("Intake 2", Intake2.getPower());
+        telemetry.addData("Intake", Intake.getPower());
+        telemetry.addData("Intake 2", transfer.getPower());
         telemetry.update();
     }
 
@@ -186,14 +151,25 @@ public class MainTeleOp extends OpMode {
         RBDrive.setPower(0);
 
         Intake.setPower(0);
-        Cannon.setPower(0);
+        flywheel.setPower(0);
 
         LIntake.setPower(0);
         RIntake.setPower(0);
-        Intake2.setPower(0);
-        Launcher.setPower(0);
+        transfer.setPower(0);
+        rlauncher.setPower(0);
     }
 
+    void toggleFlipper(boolean currentButtonState) {
+
+        if (currentButtonState && !flipperLastButtonState) {
+            flipperToggleState = !flipperToggleState;
+            Flipper.setPosition(flipperToggleState ? 0.43 : 0.0);
+        }
+
+        flipperLastButtonState = currentButtonState;
+        // end of toggle the flipper
+
+    }
     void mecanumDrive(double forward, double strafe, double rotate){
 
         /* the denominator is the largest motor power (absolute value) or 1
@@ -212,5 +188,17 @@ public class MainTeleOp extends OpMode {
         LBDrive.setPower(leftBackPower);
         RBDrive.setPower(rightBackPower);
 
+    }
+
+    void intake() {
+        if (gamepad1.x) {
+            Intake.setPower(-1);
+            LIntake.setPower(-1);
+            RIntake.setPower(-1);
+        } else {
+            Intake.setPower(1);
+            LIntake.setPower(1);
+            RIntake.setPower(1);
+        }
     }
 }
