@@ -17,20 +17,20 @@ public class MainTeleOp extends OpMode {
     DcMotor RFDrive;
     DcMotor LBDrive;
     DcMotor RBDrive;
-    DcMotor Intake;
+    DcMotor intake;
     DcMotor transfer;
 
     //Encoded motors
     DcMotorEx flywheel;
 
     //Continuous rotation servos
-    CRServo LIntake;
-    CRServo RIntake;
-    CRServo rlauncher;
-    CRServo llauncher2;
+    CRServo lIntake;
+    CRServo rIntake;
+    CRServo rLauncher;
+    CRServo lLauncher;
 
     //Servos
-    Servo Flipper;
+    Servo flipper;
 
     //Motor/servo variables
     double leftFrontPower;
@@ -53,36 +53,36 @@ public class MainTeleOp extends OpMode {
         RFDrive = hardwareMap.get(DcMotorEx.class, "FRDrive");
         LBDrive = hardwareMap.get(DcMotorEx.class, "BLDrive");
         RBDrive = hardwareMap.get(DcMotorEx.class, "BRDrive");
-        Intake = hardwareMap.get(DcMotorEx.class, "Intake");
+        intake = hardwareMap.get(DcMotorEx.class, "Intake");
         transfer = hardwareMap.get(DcMotorEx.class, "Intake2");
         flywheel = hardwareMap.get(DcMotorEx.class, "Cannon");
 
         // Continuous rotation servo config names
-        rlauncher = hardwareMap.get(CRServo.class, "Launcher");
-        llauncher2 = hardwareMap.get(CRServo.class, "Launcher2");
-        LIntake = hardwareMap.get(CRServo.class, "LIntake");
-        RIntake = hardwareMap.get(CRServo.class, "RIntake");
+        rLauncher = hardwareMap.get(CRServo.class, "Launcher");
+        lLauncher = hardwareMap.get(CRServo.class, "Launcher2");
+        lIntake = hardwareMap.get(CRServo.class, "LIntake");
+        rIntake = hardwareMap.get(CRServo.class, "RIntake");
 
         // Servo config names
-        Flipper = hardwareMap.get(Servo.class, "Flipper");
+        flipper = hardwareMap.get(Servo.class, "Flipper");
 
         LFDrive.setDirection(DcMotorEx.Direction.REVERSE);
         RFDrive.setDirection(DcMotorEx.Direction.FORWARD);
         LBDrive.setDirection(DcMotorEx.Direction.REVERSE);
         RBDrive.setDirection(DcMotorEx.Direction.FORWARD);
 
-        llauncher2.setDirection(DcMotorSimple.Direction.REVERSE);
-        RIntake.setDirection(DcMotorSimple.Direction.REVERSE);
+        lLauncher.setDirection(DcMotorSimple.Direction.REVERSE);
+        rIntake.setDirection(DcMotorSimple.Direction.REVERSE);
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         LFDrive.setZeroPowerBehavior(BRAKE);
         RFDrive.setZeroPowerBehavior(BRAKE);
         LBDrive.setZeroPowerBehavior(BRAKE);
         RBDrive.setZeroPowerBehavior(BRAKE);
-        Intake.setZeroPowerBehavior(BRAKE);
+        intake.setZeroPowerBehavior(BRAKE);
 
-        LIntake.setPower(0);
-        RIntake.setPower(0);
+        lIntake.setPower(0);
+        rIntake.setPower(0);
 
         telemetry.addData("Status", "Initialized");
     }
@@ -93,56 +93,19 @@ public class MainTeleOp extends OpMode {
 
     @Override
     public void start() {
-        Flipper.setPosition(0);
+        flipper.setPosition(0);
     }
 
     @Override
     public void loop() {
-
         mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
         intake();
         toggleFlipper(gamepad1.b);
-        if (gamepad1.x) {
-            intakePower = -1;
-        } else {
-            intakePower = 1;
-        }
-
-
-        if (gamepad1.leftBumperWasPressed()) {
-            flywheelVelocity -= 100;
-        } else if (gamepad1.rightBumperWasPressed()) {
-            flywheelVelocity += 100;
-        }
-
-        // Limit velocity
-        if (flywheelVelocity > 2500) {
-            flywheelVelocity = 2500;
-        } else if (flywheelVelocity < 1000) {
-            flywheelVelocity = 1000;
-        }
-
-        transfer.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
-        rlauncher.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
-        llauncher2.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
-        flywheel.setVelocity(flywheelVelocity);
-
-        telemetry.addData("Target Velocity", flywheelVelocity);
-        telemetry.addData("Actual Velocity", flywheel.getVelocity());
-        telemetry.addData("LF", leftFrontPower);
-        telemetry.addData("RF", rightFrontPower);
-        telemetry.addData("LB", leftBackPower);
-        telemetry.addData("RB", rightBackPower);
-        telemetry.addData("Flipper", Flipper.getPosition());
-        telemetry.addData("Intake", Intake.getPower());
-        telemetry.addData("Intake 2", transfer.getPower());
-        telemetry.update();
+        changeFlywheelVelocity(100);
+        setMotors();
+        telemetry();
     }
 
-
-    /*
-     * Code to run ONCE after the driver hits STOP
-     */
     @Override
     public void stop() {
         LFDrive.setPower(0);
@@ -150,32 +113,26 @@ public class MainTeleOp extends OpMode {
         LBDrive.setPower(0);
         RBDrive.setPower(0);
 
-        Intake.setPower(0);
+        intake.setPower(0);
         flywheel.setPower(0);
 
-        LIntake.setPower(0);
-        RIntake.setPower(0);
+        lIntake.setPower(0);
+        rIntake.setPower(0);
         transfer.setPower(0);
-        rlauncher.setPower(0);
+        rLauncher.setPower(0);
     }
 
     void toggleFlipper(boolean currentButtonState) {
 
         if (currentButtonState && !flipperLastButtonState) {
             flipperToggleState = !flipperToggleState;
-            Flipper.setPosition(flipperToggleState ? 0.43 : 0.0);
+            flipper.setPosition(flipperToggleState ? 0.43 : 0.0);
         }
 
         flipperLastButtonState = currentButtonState;
-        // end of toggle the flipper
-
     }
     void mecanumDrive(double forward, double strafe, double rotate){
 
-        /* the denominator is the largest motor power (absolute value) or 1
-         * This ensures all the powers maintain the same ratio,
-         * but only if at least one is out of the range [-1, 1]
-         */
         double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(rotate), 1);
 
         leftFrontPower = (forward + strafe + rotate) / denominator;
@@ -192,13 +149,50 @@ public class MainTeleOp extends OpMode {
 
     void intake() {
         if (gamepad1.x) {
-            Intake.setPower(-1);
-            LIntake.setPower(-1);
-            RIntake.setPower(-1);
+            intake.setPower(-1);
+            lIntake.setPower(-1);
+            rIntake.setPower(-1);
         } else {
-            Intake.setPower(1);
-            LIntake.setPower(1);
-            RIntake.setPower(1);
+            intake.setPower(1);
+            lIntake.setPower(1);
+            rIntake.setPower(1);
         }
+    }
+
+    void changeFlywheelVelocity(int change) {
+        if (gamepad1.leftBumperWasPressed()) {
+            flywheelVelocity -= change;
+        } else if (gamepad1.rightBumperWasPressed()) {
+            flywheelVelocity += change;
+        }
+
+        if (flywheelVelocity > 2500) {
+            flywheelVelocity = 2500;
+        } else if (flywheelVelocity < 1000) {
+            flywheelVelocity = 1000;
+        }
+    }
+
+    void setMotors() {
+        transfer.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
+        rLauncher.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
+        lLauncher.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
+        flywheel.setVelocity(flywheelVelocity);
+    }
+
+    void telemetry() {
+        telemetry.addData("Target Velocity", flywheelVelocity);
+        telemetry.addData("Actual Velocity", flywheel.getVelocity());
+        telemetry.addData("LF", leftFrontPower);
+        telemetry.addData("RF", rightFrontPower);
+        telemetry.addData("LB", leftBackPower);
+        telemetry.addData("RB", rightBackPower);
+        telemetry.addData("Flipper", flipper.getPosition());
+        telemetry.addData("Intake", intake.getPower());
+        telemetry.addData("Transfer", transfer.getPower());
+        telemetry.addData("Right Launcher", rLauncher.getPower());
+        telemetry.addData("Left Launcher", lLauncher.getPower());
+
+        telemetry.update();
     }
 }
