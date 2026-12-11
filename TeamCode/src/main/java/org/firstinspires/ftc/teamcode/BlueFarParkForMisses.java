@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
@@ -27,13 +26,14 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @Autonomous(name = "Blue Far Park For Misses", group = "Autonomous")
 public class BlueFarParkForMisses extends LinearOpMode {
 
-    private DcMotorEx Cannon;
-    private DcMotor Intake;
-    private DcMotorEx Intake2;
-    private CRServo Launcher;
-    private Servo Flipper;
-    private CRServo RIntake;
-    private CRServo LIntake;
+    private DcMotorEx flywheel;
+    private DcMotor intake;
+    private DcMotorEx transfer;
+    private CRServo lLauncher;
+    private CRServo rLauncher;
+    private Servo flipper;
+    private CRServo rIntake;
+    private CRServo lIntake;
 
     private Follower follower;
 
@@ -68,17 +68,18 @@ public class BlueFarParkForMisses extends LinearOpMode {
     @Override
     public void runOpMode() {
 
+        flywheel = hardwareMap.get(DcMotorEx.class, "Cannon");
+        intake = hardwareMap.get(DcMotor.class, "Intake");
+        transfer = hardwareMap.get(DcMotorEx.class, "Intake2");
+        rLauncher = hardwareMap.get(CRServo.class, "Launcher");
+        lLauncher = hardwareMap.get(CRServo.class, "Launcher2");
+        flipper = hardwareMap.get(Servo.class, "Flipper");
+        lIntake = hardwareMap.get(CRServo.class, "LIntake");
+        rIntake = hardwareMap.get(CRServo.class, "RIntake");
 
-        Cannon = hardwareMap.get(DcMotorEx.class, "Cannon");
-        Intake = hardwareMap.get(DcMotor.class, "Intake");
-        Intake2 = hardwareMap.get(DcMotorEx.class, "Intake2");
-        Launcher = hardwareMap.get(CRServo.class, "Launcher");
-        Flipper = hardwareMap.get(Servo.class, "Flipper");
-        LIntake = hardwareMap.get(CRServo.class, "LIntake");
-        RIntake = hardwareMap.get(CRServo.class, "RIntake");
-
-        // set motor directions
-        Launcher.setDirection(DcMotorSimple.Direction.REVERSE);
+        rLauncher.setDirection(CRServo.Direction.REVERSE);
+        lLauncher.setDirection(CRServo.Direction.REVERSE);
+        rIntake.setDirection(DcMotorSimple.Direction.REVERSE);
 
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
@@ -86,11 +87,11 @@ public class BlueFarParkForMisses extends LinearOpMode {
         follower.update();
 
         waitForStart();
-        Flipper.setPosition(0.0);
-        Cannon.setVelocity(1280);
-        Intake.setPower(1);
-        LIntake.setPower(1);
-        RIntake.setPower(1);
+        flipper.setPosition(0.5);
+        flywheel.setVelocity(1280);
+        intake.setPower(1);
+        lIntake.setPower(1);
+        rIntake.setPower(1);
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
@@ -108,6 +109,10 @@ public class BlueFarParkForMisses extends LinearOpMode {
 
             telemetry.update();
         }
+        flywheel.setVelocity(0);
+        lLauncher.setPower(0);
+        rLauncher.setPower(0);
+        intake.setPower(0);
     }
     public Command launchBalls(double power, double seconds) {
         ElapsedTime timer = new ElapsedTime();
@@ -117,17 +122,20 @@ public class BlueFarParkForMisses extends LinearOpMode {
                     timer.reset();
                 })
                 .setExecute(() -> {
-                    Launcher.setPower(power);
-                    Intake2.setPower(power);
+                    lLauncher.setPower(power);
+                    rLauncher.setPower(power);
+                    transfer.setPower(power);
+
                 })
                 .setDone(() -> {
                     return timer.seconds() >= seconds;
                 })
                 .setEnd(endCondition -> {
-                    Launcher.setPower(0);
-                    Intake2.setPower(0);
+                    lLauncher.setPower(0);
+                    rLauncher.setPower(0);
+                    transfer.setPower(0);
                 })
-                .requiring(Launcher, Intake2);
+                .requiring(lLauncher, rLauncher, transfer);
     }
 
     public Path startLaunch1() {

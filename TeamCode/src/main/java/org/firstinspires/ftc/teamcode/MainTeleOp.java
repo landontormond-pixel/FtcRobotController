@@ -73,6 +73,7 @@ public class MainTeleOp extends OpMode {
 
         lLauncher.setDirection(DcMotorSimple.Direction.REVERSE);
         rIntake.setDirection(DcMotorSimple.Direction.REVERSE);
+        flipper.setDirection(Servo.Direction.REVERSE);
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         LFDrive.setZeroPowerBehavior(BRAKE);
@@ -93,7 +94,7 @@ public class MainTeleOp extends OpMode {
 
     @Override
     public void start() {
-        flipper.setPosition(0);
+        flipper.setPosition(0.5);
     }
 
     @Override
@@ -120,13 +121,15 @@ public class MainTeleOp extends OpMode {
         rIntake.setPower(0);
         transfer.setPower(0);
         rLauncher.setPower(0);
+
+        flipper.setPosition(0.5);
     }
 
     void toggleFlipper(boolean currentButtonState) {
 
         if (currentButtonState && !flipperLastButtonState) {
             flipperToggleState = !flipperToggleState;
-            flipper.setPosition(flipperToggleState ? 0.43 : 0.0);
+            flipper.setPosition(flipperToggleState ? 0.98 : 0.5);
         }
 
         flipperLastButtonState = currentButtonState;
@@ -192,6 +195,7 @@ public class MainTeleOp extends OpMode {
         telemetry.addData("Transfer", transfer.getPower());
         telemetry.addData("Right Launcher", rLauncher.getPower());
         telemetry.addData("Left Launcher", lLauncher.getPower());
+        telemetry.addData("Flipper Pos", flipper.getPosition());
 
         telemetry.update();
     }
