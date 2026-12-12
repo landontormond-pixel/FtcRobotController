@@ -77,7 +77,7 @@ public class BlueFarParkForMisses extends LinearOpMode {
         lIntake = hardwareMap.get(CRServo.class, "LIntake");
         rIntake = hardwareMap.get(CRServo.class, "RIntake");
 
-        rLauncher.setDirection(CRServo.Direction.REVERSE);
+        rLauncher.setDirection(CRServo.Direction.FORWARD);
         lLauncher.setDirection(CRServo.Direction.REVERSE);
         rIntake.setDirection(DcMotorSimple.Direction.REVERSE);
 

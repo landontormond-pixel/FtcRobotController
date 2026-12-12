@@ -100,7 +100,6 @@ public class MainTeleOp extends OpMode {
     @Override
     public void loop() {
         mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
-        intake();
         toggleFlipper(gamepad1.b);
         changeFlywheelVelocity(100);
         setMotors();
@@ -151,15 +150,7 @@ public class MainTeleOp extends OpMode {
     }
 
     void intake() {
-        if (gamepad1.x) {
-            intake.setPower(-1);
-            lIntake.setPower(-1);
-            rIntake.setPower(-1);
-        } else {
-            intake.setPower(1);
-            lIntake.setPower(1);
-            rIntake.setPower(1);
-        }
+
     }
 
     void changeFlywheelVelocity(int change) {
@@ -177,10 +168,23 @@ public class MainTeleOp extends OpMode {
     }
 
     void setMotors() {
-        transfer.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
-        rLauncher.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
-        lLauncher.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
-        flywheel.setVelocity(flywheelVelocity);
+        if (gamepad1.x) {
+            intake.setPower(-1);
+            lIntake.setPower(-1);
+            rIntake.setPower(-1);
+            rLauncher.setPower(-1);
+            lLauncher.setPower(-1);
+            transfer.setPower(-1);
+            flywheel.setVelocity(flywheelVelocity);
+        } else {
+            intake.setPower(1);
+            lIntake.setPower(1);
+            rIntake.setPower(1);
+            transfer.setPower(gamepad1.right_trigger);
+            rLauncher.setPower(gamepad1.left_trigger);
+            lLauncher.setPower(gamepad1.left_trigger);
+            flywheel.setVelocity(flywheelVelocity);
+        }
     }
 
     void telemetry() {
