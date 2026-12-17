@@ -149,14 +149,10 @@ public class MainTeleOp extends OpMode {
 
     }
 
-    void intake() {
-
-    }
-
     void changeFlywheelVelocity(int change) {
-        if (gamepad1.leftBumperWasPressed()) {
+        if (gamepad1.dpad_up) {
             flywheelVelocity -= change;
-        } else if (gamepad1.rightBumperWasPressed()) {
+        } else if (gamepad1.dpad_down) {
             flywheelVelocity += change;
         }
 
